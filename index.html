@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema Priya — Curated for Priya, by Argha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #08090e;
+      --bg-surface: #11131c;
+      --bg-elevated: #181b28;
+      --bg-glass: rgba(20, 23, 35, 0.78);
+      --gold: #e5c158;
+      --gold-soft: rgba(229, 193, 88, 0.16);
+      --gold-border: rgba(229, 193, 88, 0.28);
+      --rose: #ff6b8b;
+      --rose-soft: rgba(255, 107, 139, 0.16);
+      --cyan: #5eead4;
+      --violet: #a78bfa;
+      --danger: #f87171;
+      --text-main: #f6f4ef;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 20px 60px -15px rgba(0, 0, 0, 0.75), 0 0 32px rgba(229, 193, 88, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #171929 0%, #08090e 55%, #050609 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    #dust-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 22px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      margin-bottom: 34px;
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #b88924);
+      color: #09090e;
+      display: grid;
+      place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 0 20px rgba(229, 193, 88, 0.4);
+    }
+
+    .brand-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-text span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f0d072, #cfa035);
+      color: #0b0c12;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 6px 20px rgba(229, 193, 88, 0.28);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(229, 193, 88, 0.42);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      background: linear-gradient(145deg, rgba(24, 27, 42, 0.92), rgba(12, 13, 21, 0.96));
+      border: 1px solid var(--gold-border);
+      border-radius: 28px;
+      padding: 44px 40px;
+      margin-bottom: 34px;
+      box-shadow: var(--shadow-glow);
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(229, 193, 88, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -140px;
+      left: 10%;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(255, 107, 139, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 32px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      line-height: 1.14;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero-desc {
+      color: #d1d5db;
+      font-size: 1.02rem;
+      max-width: 620px;
+      margin-bottom: 24px;
+    }
+
+    .hero-quote {
+      border-left: 3px solid var(--rose);
+      padding: 10px 16px;
+      background: rgba(255, 107, 139, 0.07);
+      border-radius: 0 12px 12px 0;
+      font-size: 0.92rem;
+      color: #f3e8ee;
+      margin-bottom: 24px;
+    }
+
+    .crown-card {
+      background: linear-gradient(160deg, rgba(35, 24, 38, 0.9), rgba(17, 19, 29, 0.95));
+      border: 1px solid rgba(255, 107, 139, 0.35);
+      border-radius: 22px;
+      padding: 26px;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .crown-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--rose);
+      background: var(--rose-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .infinity-symbol {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.4rem;
+      line-height: 1;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ff8da6, #ffd166);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .crown-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .crown-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .pillar-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pillar-chip {
+      font-size: 0.76rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 38px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-border);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.15;
+    }
+
+    .kpi-foot {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* Section Headings */
+    .section {
+      margin-bottom: 46px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .section-title span {
+      color: var(--gold);
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chart-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .chart-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .chart-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      white-space: nowrap;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Two Pillars & Guardrails */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .pillar-box {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .pillar-box.mind { border-top: 3px solid var(--violet); }
+    .pillar-box.heart { border-top: 3px solid var(--rose); }
+    .pillar-box.guard { border-top: 3px solid var(--danger); }
+
+    .pillar-box h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.22rem;
+      margin-bottom: 10px;
+    }
+
+    .pillar-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.88rem;
+      color: #d1d5db;
+    }
+
+    .pillar-box li::before {
+      content: '✦ ';
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .pillar-box.guard li::before {
+      content: '✕ ';
+      color: var(--danger);
+    }
+
+    /* Compatibility Oracle */
+    .oracle-card {
+      background: linear-gradient(145deg, #131624, #0e1019);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .slider-row label span {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .oracle-result {
+      background: rgba(8, 9, 14, 0.75);
+      border: 1px solid rgba(229, 193, 88, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .oracle-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 3.1rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.05;
+      margin: 8px 0;
+    }
+
+    .oracle-verdict {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .oracle-notes {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    /* Filter Bar & Vault Grid */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-tab {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab.active,
+    .filter-tab:hover {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold-border);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input,
+    .sort-select {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .search-input:focus,
+    .sort-select:focus {
+      border-color: var(--gold);
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 18px;
+    }
+
+    .movie-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .movie-card.tier-infinity {
+      background: linear-gradient(160deg, rgba(44, 24, 42, 0.85), rgba(17, 19, 28, 0.96));
+      border-color: rgba(255, 107, 139, 0.45);
+    }
+
+    .movie-card.tier-dislike {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: linear-gradient(160deg, rgba(38, 18, 22, 0.7), rgba(17, 19, 28, 0.96));
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .movie-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .movie-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .rating-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 6px 11px;
+      border-radius: 10px;
+      white-space: nowrap;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    .rating-pill.inf {
+      background: var(--rose-soft);
+      color: #ff9eb3;
+      border-color: rgba(255, 107, 139, 0.45);
+      font-size: 1.05rem;
+    }
+
+    .rating-pill.low {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .rating-pill.unrated {
+      background: rgba(94, 234, 212, 0.12);
+      color: var(--cyan);
+      border-color: rgba(94, 234, 212, 0.3);
+      font-size: 0.78rem;
+    }
+
+    .movie-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tag.new-badge {
+      background: rgba(94, 234, 212, 0.15);
+      color: var(--cyan);
+      border-color: rgba(94, 234, 212, 0.35);
+      font-weight: 700;
+    }
+
+    .movie-note {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 2px solid rgba(229, 193, 88, 0.45);
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .edit-link {
+      background: none;
+      border: none;
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .edit-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Watchlist & Tonight's Reel */
+    .watchlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .watch-card {
+      background: linear-gradient(155deg, #151826, #0f111a);
+      border: 1px solid rgba(229, 193, 88, 0.24);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pred-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(94, 234, 212, 0.12);
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 9, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: #131622;
+      border: 1px solid var(--gold-border);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+      color: var(--gold);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 13px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: #0b0d14;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer span {
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .charts-grid,
+      .pillars-grid,
+      .oracle-card {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero {
+        padding: 28px 22px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="dust-canvas"></canvas>
+
+  <div class="container">
+    <!-- Sticky Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">P</div>
+        <div class="brand-text">Cinema <span>Priya</span></div>
+      </div>
+
+      <nav class="nav-pills">
+        <button class="nav-btn active" onclick="scrollToSection('analytics')">Charts & DNA</button>
+        <button class="nav-btn" onclick="scrollToSection('vault')">Priya's Vault</button>
+        <button class="nav-btn" onclick="scrollToSection('oracle')">Compatibility Oracle</button>
+        <button class="nav-btn" onclick="scrollToSection('watchlist')">Next Watchlist</button>
+      </nav>
+
+      <div class="action-group">
+        <button class="btn-gold" onclick="openModal()">+ Log Movie</button>
+        <button class="btn-ghost" onclick="exportData()" title="Download JSON Backup">Export</button>
+        <button class="btn-ghost" onclick="triggerImport()" title="Import JSON Backup">Import</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </header>
+
+    <!-- Hero Dedication -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">✦ Private Screening Archive • Curated by Argha</div>
+          <h1>Every Story That Moved, Shocked &amp; Stayed With <em>Priya</em></h1>
+          <p class="hero-desc">
+            Not an IMDb top list and never generic critic hype—this is a personal cinema universe built entirely around Priya’s actual ratings, emotional depth, puzzle-solving instincts, and hard-earned rules for what makes a movie unforgettable.
+          </p>
+          <div class="hero-quote">
+            “For Priya: whether it’s a reality-bending twist that clicks into place at the final second or a story of quiet, lifelong devotion, every rating here is a memory we shared.”
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn-gold" onclick="pickTonightMovie()">🎬 Pick Tonight's Movie</button>
+            <button class="btn-ghost" onclick="openLetterModal()">💌 Read Dedication Note</button>
+          </div>
+        </div>
+
+        <div class="crown-card">
+          <div class="crown-tag">♥ Beyond the Scale • All-Time Crown Jewel</div>
+          <div class="infinity-symbol">∞ / 10</div>
+          <div class="crown-title">When Life Gives You Tangerines</div>
+          <p class="crown-sub">
+            Priya’s singular <strong>Infinity</strong> rating—an extraordinary benchmark for lifelong devotion, family sacrifice, and emotional storytelling that stays with you long after the credits.
+          </p>
+          <div class="pillar-chips">
+            <span class="pillar-chip">Lifelong Love</span>
+            <span class="pillar-chip">Family Bonds</span>
+            <span class="pillar-chip">Earned Catharsis</span>
+            <span class="pillar-chip">100% Emotional Resonance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Strip -->
+    <section class="kpi-grid" id="kpi-strip"></section>
+
+    <!-- Charts & Cinema DNA -->
+    <section class="section" id="analytics">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Priya’s <span>Cinema DNA</span> &amp; Visual Analytics</h2>
+          <p class="section-sub">Interactive charts calibrated with her latest ratings—including <em>Scene</em> (9/10) and <em>Rekhachithram</em> (8/10).</p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Rating Tier Distribution</div>
+              <div class="chart-desc">Count of movies across Priya’s scoring spectrum</div>
+            </div>
+            <span class="chart-badge">LIVE ARCHIVE</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="tierChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">6-Axis Taste Signature</div>
+              <div class="chart-desc">What drives a 9.0–10/10 vs. a 1–2/10 guardrail</div>
+            </div>
+            <span class="chart-badge">DNA RADAR</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="dnaRadarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">The Two-Pillar Matrix</div>
+              <div class="chart-desc">Mind-Bending Mystery (X) vs. Emotional Heart (Y)</div>
+            </div>
+            <span class="chart-badge">SIGNATURE MAP</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="pillarScatterChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Favorites Across Eras</div>
+              <div class="chart-desc">Release decades of Priya’s 8/10 to ∞ masterpieces</div>
+            </div>
+            <span class="chart-badge">1988 – 2026</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="eraChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Three Pillars Summary -->
+    <section class="section">
+      <div class="pillars-grid">
+        <div class="pillar-box mind">
+          <h3>Pillar I: Clockwork Reality Thrillers</h3>
+          <ul>
+            <li><strong>Ontological Hooks:</strong> Stories that make her ask <em>“What is actually happening?”</em> (<em>The Others</em>, <em>The Sixth Sense</em>, <em>Predestination</em>, <em>Coherence</em>).</li>
+            <li><strong>Fair Clues, Clean Click:</strong> Loves discovering her initial assumption was wrong when every planted clue makes sense.</li>
+            <li><strong>Playful Detective Charm:</strong> <em>Scene</em> (9/10) &amp; <em>The Sheep Detectives</em> (9/10) show clever mystery + ensemble warmth also hit 9/10.</li>
+          </ul>
+        </div>
+
+        <div class="pillar-box heart">
+          <h3>Pillar II: Devotion &amp; Lifelong Bonds</h3>
+          <ul>
+            <li><strong>Unconditional Loyalty:</strong> Parent-child, animal-human, and lifelong love stories (<em>Tangerines</em> ∞, <em>Hachi</em> 10, <em>Coco</em> 10).</li>
+            <li><strong>Earned Heartbreak:</strong> Embraces deep tragedy (<em>Grave of the Fireflies</em> 10, <em>A Silent Voice</em> 10) when rooted in love and dignity.</li>
+            <li><strong>Nostalgic Warmth:</strong> <em>Rekhachithram</em> (8/10) proved empathetic human closure elevates a steady cold case.</li>
+          </ul>
+        </div>
+
+        <div class="pillar-box guard">
+          <h3>Hard Guardrails (Avoid Zone)</h3>
+          <ul>
+            <li><strong>No Unresolved Endings:</strong> <em>Memories of Murder</em> (2/10) proved that refusing to answer the central mystery ruins the journey.</li>
+            <li><strong>No Bleak Torture Procedurals:</strong> <em>Prisoners</em> (1/10 — Argha liked it, Priya hated it) marks a firm line against oppressive cruelty.</li>
+            <li><strong>Twist Alone ≠ 10/10:</strong> <em>Fractured</em> (8/10) shows a single twist without deeper emotional or layered clue-craft caps at 8.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Compatibility Oracle -->
+    <section class="section" id="oracle">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">“Will Priya Love It?” <span>Compatibility Oracle</span></h2>
+          <p class="section-sub">Test any movie idea against Priya’s scoring model before pressing play.</p>
+        </div>
+      </div>
+
+      <div class="oracle-card">
+        <div>
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px; font-weight:600;">Load Quick Presets:</div>
+          <div class="preset-row">
+            <button class="preset-btn" onclick="applyPreset(92, 85, 95, 45, 5, 'Mirage (2018)')">Mirage (2018)</button>
+            <button class="preset-btn" onclick="applyPreset(90, 45, 92, 40, 15, 'The Game (1997)')">The Game (1997)</button>
+            <button class="preset-btn" onclick="applyPreset(65, 60, 85, 92, 10, 'Scene (2026 — Actual: 9)')">Scene (2026)</button>
+            <button class="preset-btn" onclick="applyPreset(35, 20, 80, 10, 95, 'Prisoners (2013 — Actual: 1)')">Prisoners (Guardrail)</button>
+            <button class="preset-btn" onclick="applyPreset(55, 30, 10, 15, 65, 'Memories of Murder (Actual: 2)')">Memories of Murder</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label>Reality-Bending Twist &amp; Clue Architecture <span id="val-twist">85%</span></label>
+              <input type="range" id="sl-twist" min="0" max="100" value="85" oninput="updateOracle()" />
+            </div>
+            <div class="slider-row">
+              <label>Emotional Heart, Loyalty &amp; Family Bonds <span id="val-heart">80%</span></label>
+              <input type="range" id="sl-heart" min="0" max="100" value="80" oninput="updateOracle()" />
+            </div>
+            <div class="slider-row">
+              <label>Conclusive, Satisfying Ending Payoff <span id="val-ending">95%</span></label>
+              <input type="range" id="sl-ending" min="0" max="100" value="95" oninput="updateOracle()" />
+            </div>
+            <div class="slider-row">
+              <label>Playful Ensemble / Detective Charm <span id="val-charm">60%</span></label>
+              <input type="range" id="sl-charm" min="0" max="100" value="60" oninput="updateOracle()" />
+            </div>
+            <div class="slider-row">
+              <label>Bleakness, Gore &amp; Cruelty Penalty <span id="val-bleak">10%</span></label>
+              <input type="range" id="sl-bleak" min="0" max="100" value="10" oninput="updateOracle()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="oracle-result">
+          <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted);" id="oracle-target">Custom Movie Simulation</div>
+          <div class="oracle-score" id="oracle-score">9.2 / 10</div>
+          <div class="oracle-verdict" id="oracle-verdict">Prime Priya Sweet Spot</div>
+          <div class="oracle-notes" id="oracle-notes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Movie Vault -->
+    <section class="section" id="vault">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Priya’s <span>Complete Rating Vault</span></h2>
+          <p class="section-sub">Every rated, loved, watched, and guardrail film—click “Edit” on any card to add notes or Argha’s score.</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-tabs" id="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All Titles</button>
+          <button class="filter-tab" data-filter="infinity">∞ Infinity</button>
+          <button class="filter-tab" data-filter="10">10 / 10</button>
+          <button class="filter-tab" data-filter="9plus">9 – 9.5 / 10</button>
+          <button class="filter-tab" data-filter="8plus">8 – 8.5 / 10</button>
+          <button class="filter-tab" data-filter="unrated">Loved / Unrated</button>
+          <button class="filter-tab" data-filter="dislike">Guardrails (1–2)</button>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="search-input" class="search-input" placeholder="Search movie, director, vibe..." oninput="renderMovies()" />
+          <select id="sort-select" class="sort-select" onchange="renderMovies()">
+            <option value="rating-desc">Sort: Highest Rating</option>
+            <option value="year-desc">Sort: Newest First</option>
+            <option value="year-asc">Sort: Oldest First</option>
+            <option value="title-asc">Sort: A → Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="movies-grid" id="movies-grid"></div>
+    </section>
+
+    <!-- Next Curated Watchlist -->
+    <section class="section" id="watchlist">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Curated <span>Next Watchlist</span> (Hindi / English Ready)</h2>
+          <p class="section-sub">Hand-picked queue matched to your preferred platforms and zero-subtitle audio rule.</p>
+        </div>
+      </div>
+
+      <div class="watchlist-grid" id="watchlist-grid"></div>
+    </section>
+
+    <footer class="footer">
+      Crafted with love for <span>Priya</span> by <span>Argha</span> • Persists automatically in your browser with JSON backup support.
+      <div style="margin-top:8px;">
+        <button class="edit-link" onclick="resetDefaults()">Reset Archive to Curated Baseline</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Movie Modal -->
+  <div class="modal-backdrop" id="movie-modal">
+    <div class="modal">
+      <h2 id="modal-title">Log a Movie for Priya</h2>
+      <form id="movie-form" class="form-grid" onsubmit="saveMovie(event)">
+        <input type="hidden" id="edit-id" />
+        <div class="field">
+          <label>Movie / Series Title *</label>
+          <input type="text" id="f-title" required placeholder="e.g., Mirage" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Release Year</label>
+            <input type="text" id="f-year" placeholder="e.g., 2018" />
+          </div>
+          <div class="field">
+            <label>Priya's Rating *</label>
+            <select id="f-rating">
+              <option value="∞">∞ (Infinity — Exceptional)</option>
+              <option value="10">10 / 10</option>
+              <option value="9.5">9.5 / 10</option>
+              <option value="9">9 / 10</option>
+              <option value="8.5">8.5 / 10</option>
+              <option value="8">8 / 10</option>
+              <option value="7.5">7.5 / 10</option>
+              <option value="7">7 / 10</option>
+              <option value="Loved">Loved (No Number)</option>
+              <option value="Watched">Watched (Unrated)</option>
+              <option value="2">2 / 10 (Disliked)</option>
+              <option value="1">1 / 10 (Strongly Disliked)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Primary Pillar / Category</label>
+            <select id="f-pillar">
+              <option value="Mind-Bending Thriller">Mind-Bending Thriller</option>
+              <option value="Emotional & Heart-Touching">Emotional &amp; Heart-Touching</option>
+              <option value="Both (Twist + Heart)">Both (Twist + Heart)</option>
+              <option value="Playful Mystery / Ensemble">Playful Mystery / Ensemble</option>
+              <option value="Guardrail / Disliked">Guardrail / Disliked</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Director / Language</label>
+            <input type="text" id="f-director" placeholder="e.g., Oriol Paulo • Hindi/English" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Priya's Reaction / Why She Rated It This Way</label>
+          <textarea id="f-note" placeholder="Record what moved her, surprised her, or didn't work..."></textarea>
+        </div>
+        <div class="field">
+          <label>Argha's Separate Take / Rating (Optional)</label>
+          <input type="text" id="f-argha" placeholder="e.g., Liked it (8.5/10)" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-gold">Save to Vault</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedication Letter / Tonight Picker Modal -->
+  <div class="modal-backdrop" id="letter-modal">
+    <div class="modal">
+      <h2 id="letter-heading">For Priya ♥</h2>
+      <div id="letter-body" style="color:#e5e7eb; font-size:0.95rem; line-height:1.7;"></div>
+      <div class="modal-actions">
+        <button class="btn-gold" onclick="closeLetterModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cinema_priya_vault_v1';
+
+    const DEFAULT_MOVIES = [
+      { id: 1, title: "When Life Gives You Tangerines", year: "2025", rating: "∞", numScore: 11, pillar: "Emotional & Heart-Touching", director: "Kim Won-seok", note: "Exceptionally strong emotional connection—rated INFINITY beyond an ordinary 10/10.", argha: "Shared favorite", mind: 35, heart: 100, isNew: false },
+      { id: 2, title: "The Sixth Sense", year: "1999", rating: "10", numScore: 10, pillar: "Both (Twist + Heart)", director: "M. Night Shyamalan", note: "Iconic reality-recontextualizing twist anchored by tender grief and maternal love.", argha: "10/10", mind: 96, heart: 92, isNew: false },
+      { id: 3, title: "The Others", year: "2001", rating: "10", numScore: 10, pillar: "Both (Twist + Heart)", director: "Alejandro Amenábar", note: "Atmospheric gothic mystery where every planted clue clicks into a haunting, protective truth.", argha: "9.5/10", mind: 95, heart: 88, isNew: false },
+      { id: 4, title: "Shutter Island", year: "2010", rating: "10", numScore: 10, pillar: "Both (Twist + Heart)", director: "Martin Scorsese", note: "Psychological labyrinth driven by unbearable grief and a devastating final realization.", argha: "9.5/10", mind: 94, heart: 86, isNew: false },
+      { id: 5, title: "Predestination", year: "2014", rating: "10", numScore: 10, pillar: "Mind-Bending Thriller", director: "Spierig Brothers", note: "Airtight causal-loop puzzle where every piece locks together with zero loose ends.", argha: "9/10", mind: 99, heart: 72, isNew: false },
+      { id: 6, title: "How to Train Your Dragon", year: "2010", rating: "10", numScore: 10, pillar: "Emotional & Heart-Touching", director: "Dean DeBlois & Chris Sanders", note: "Pure loyalty, trust across worlds, and soaring emotional payoff.", argha: "9/10", mind: 30, heart: 96, isNew: false },
+      { id: 7, title: "Coco", year: "2017", rating: "10", numScore: 10, pillar: "Emotional & Heart-Touching", director: "Lee Unkrich", note: "Family memory, music, and a cathartic finale that leaves a lasting emotional imprint.", argha: "9.5/10", mind: 45, heart: 98, isNew: false },
+      { id: 8, title: "Grave of the Fireflies", year: "1988", rating: "10", numScore: 10, pillar: "Emotional & Heart-Touching", director: "Isao Takahata", note: "Unforgettable sibling devotion and sacrifice that stays with you forever.", argha: "9.5/10", mind: 20, heart: 99, isNew: false },
+      { id: 9, title: "A Silent Voice", year: "2016", rating: "10", numScore: 10, pillar: "Emotional & Heart-Touching", director: "Naoko Yamada", note: "Deep redemption, empathy, and healing across years of guilt and connection.", argha: "9/10", mind: 28, heart: 97, isNew: false },
+      { id: 10, title: "Hachi: A Dog's Tale", year: "2009", rating: "10", numScore: 10, pillar: "Emotional & Heart-Touching", director: "Lasse Hallström", note: "The purest portrait of unconditional loyalty across an entire lifetime.", argha: "9/10", mind: 15, heart: 100, isNew: false },
+      { id: 11, title: "The Shawshank Redemption", year: "1994", rating: "10", numScore: 10, pillar: "Emotional & Heart-Touching", director: "Frank Darabont", note: "Enduring friendship, patience, and one of cinema's most rewarding conclusions.", argha: "10/10", mind: 62, heart: 94, isNew: false },
+      { id: 12, title: "Big Hero 6", year: "2014", rating: "9.5", numScore: 9.5, pillar: "Emotional & Heart-Touching", director: "Don Hall & Chris Williams", note: "Warmth, grief recovery, and fiercely protective companionship.", argha: "8.5/10", mind: 40, heart: 91, isNew: false },
+      { id: 13, title: "Triangle", year: "2009", rating: "9.5", numScore: 9.5, pillar: "Mind-Bending Thriller", director: "Christopher Smith", note: "Relentless time-loop architecture propelled by a mother's desperate devotion.", argha: "9/10", mind: 95, heart: 74, isNew: false },
+      { id: 14, title: "The Prestige", year: "2006", rating: "9.5", numScore: 9.5, pillar: "Mind-Bending Thriller", director: "Christopher Nolan", note: "Masterclass in hidden clues, obsession, and a reveal that rewrites every earlier scene.", argha: "9.5/10", mind: 97, heart: 64, isNew: false },
+      { id: 15, title: "Gone Girl", year: "2014", rating: "9.5", numScore: 9.5, pillar: "Mind-Bending Thriller", director: "David Fincher", note: "Razor-sharp midpoint perspective flip that completely upends who you trust.", argha: "9.5/10", mind: 91, heart: 42, isNew: false },
+      { id: 16, title: "Scene", year: "2026", rating: "9", numScore: 9, pillar: "Playful Mystery / Ensemble", director: "Jithu Madhavan", note: "Suriya, Nazriya & Naslen in a clever, charismatic cat-and-mouse thriller with main-case closure.", argha: "Logged together", mind: 68, heart: 74, isNew: true },
+      { id: 17, title: "The Wild Robot", year: "2024", rating: "9", numScore: 9, pillar: "Emotional & Heart-Touching", director: "Chris Sanders", note: "Chosen motherhood, self-sacrifice, and tender character growth.", argha: "9/10", mind: 32, heart: 93, isNew: false },
+      { id: 18, title: "The Sheep Detectives", year: "—", rating: "9", numScore: 9, pillar: "Playful Mystery / Ensemble", director: "Kyle Balda", note: "Proved Priya loves clever, charming detective mysteries alongside high-tension thrillers.", argha: "Watched together", mind: 64, heart: 78, isNew: false },
+      { id: 19, title: "The Invisible Guest", year: "2016", rating: "9", numScore: 9, pillar: "Mind-Bending Thriller", director: "Oriol Paulo", note: "Layered unreliable storytelling where every detail locks into a gratifying final reveal.", argha: "9/10", mind: 93, heart: 62, isNew: false },
+      { id: 20, title: "Memento", year: "2000", rating: "9", numScore: 9, pillar: "Mind-Bending Thriller", director: "Christopher Nolan", note: "Brilliant reverse-chronology puzzle that makes you question memory and truth.", argha: "9.5/10", mind: 96, heart: 55, isNew: false },
+      { id: 21, title: "Ratatouille", year: "2007", rating: "8.5", numScore: 8.5, pillar: "Emotional & Heart-Touching", director: "Brad Bird", note: "Joyful passion, unlikely partnership, and an uplifting finale.", argha: "8.5/10", mind: 25, heart: 86, isNew: false },
+      { id: 22, title: "Wolf Children", year: "2012", rating: "8.5", numScore: 8.5, pillar: "Emotional & Heart-Touching", director: "Mamoru Hosoda", note: "Quiet maternal resilience spanning childhood into independence.", argha: "8.5/10", mind: 26, heart: 90, isNew: false },
+      { id: 23, title: "Rekhachithram", year: "2025", rating: "8", numScore: 8, pillar: "Emotional & Heart-Touching", director: "Jofin T. Chacko", note: "Nostalgic 1985 cold-case mystery with empathetic closure for Rekha's story.", argha: "Watched together", mind: 60, heart: 84, isNew: true },
+      { id: 24, title: "Badla", year: "2019", rating: "8", numScore: 8, pillar: "Mind-Bending Thriller", director: "Sujoy Ghosh", note: "Tight locked-room interrogation mystery with crisp dialogue and solid payoff.", argha: "8/10", mind: 84, heart: 52, isNew: false },
+      { id: 25, title: "Fractured", year: "2019", rating: "8", numScore: 8, pillar: "Mind-Bending Thriller", director: "Brad Anderson", note: "Enjoyable psychological twist, though a single reveal alone doesn't reach her 9.5–10 tier.", argha: "7.5/10", mind: 82, heart: 58, isNew: false },
+      { id: 26, title: "Coherence", year: "2013", rating: "Loved", numScore: 9.2, pillar: "Mind-Bending Thriller", director: "James Ward Byrkit", note: "Experienced lots of thrills and really loved it; declined a number to stay 100% honest.", argha: "9/10", mind: 95, heart: 50, isNew: false },
+      { id: 27, title: "Madagascar", year: "2005", rating: "Watched", numScore: 7.5, pillar: "Playful Mystery / Ensemble", director: "Eric Darnell & Tom McGrath", note: "Watched and enjoyed as lighthearted fun; no exact numerical rating recorded.", argha: "Watched", mind: 15, heart: 65, isNew: false },
+      { id: 28, title: "Rio", year: "2011", rating: "Watched", numScore: 7.5, pillar: "Playful Mystery / Ensemble", director: "Carlos Saldanha", note: "Watched; colorful adventure with no exact numerical rating recorded.", argha: "Watched", mind: 15, heart: 68, isNew: false },
+      { id: 29, title: "Memories of Murder", year: "2003", rating: "2", numScore: 2, pillar: "Guardrail / Disliked", director: "Bong Joon-ho", note: "Disliked the unresolved ending—proves Priya requires genuine narrative closure.", argha: "Liked", mind: 45, heart: 30, isNew: false },
+      { id: 30, title: "Prisoners", year: "2013", rating: "1", numScore: 1, pillar: "Guardrail / Disliked", director: "Denis Villeneuve", note: "Priya strongly disliked it (1/10) while Argha liked it—guardrail against grim cruelty.", argha: "Liked (8.5/10)", mind: 40, heart: 25, isNew: false }
+    ];
+
+    const WATCHLIST_ITEMS = [
+      {
+        title: "Mirage (Durante la tormenta)",
+        year: "2018",
+        director: "Oriol Paulo (Director of The Invisible Guest)",
+        platform: "Netflix India",
+        audio: "Hindi & English Dubbed",
+        pred: "9.0 / 10",
+        ending: "Conclusive & Satisfying",
+        why: "Blends Oriol Paulo's interlocking timeline clues with a mother fighting across 25 years to save her daughter—uniting both of Priya's favorite pillars."
+      },
+      {
+        title: "The Game",
+        year: "1997",
+        director: "David Fincher",
+        platform: "Apple TV / Prime Video (Rent)",
+        audio: "English Original",
+        pred: "8.5 – 9.0 / 10",
+        ending: "Conclusive & Explained",
+        why: "Pure 'What is actually happening?' paranoia where reality is systematically dismantled before a fully explained finale. Already on Argha's radar."
+      },
+      {
+        title: "Coco / The Wild Robot Rewatch Night",
+        year: "2017 / 2024",
+        director: "Lee Unkrich / Chris Sanders",
+        platform: "JioHotstar",
+        audio: "English & Hindi",
+        pred: "9.5 – 10 / 10",
+        ending: "Deeply Cathartic",
+        why: "Zero-risk comfort classics whenever you want guaranteed emotional warmth and zero thriller stress."
+      }
+    ];
+
+    let movies = [];
+    let currentFilter = 'all';
+    let charts = {};
+
+    function loadMovies() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        movies = saved ? JSON.parse(saved) : [...DEFAULT_MOVIES];
+      } catch (e) {
+        movies = [...DEFAULT_MOVIES];
+      }
+    }
+
+    function persistMovies() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+      } catch (e) {}
+    }
+
+    function scoreFromRating(r) {
+      if (r === '∞') return 11;
+      if (r === 'Loved') return 9.2;
+      if (r === 'Watched') return 7.5;
+      const n = parseFloat(r);
+      return isNaN(n) ? 7.5 : n;
+    }
+
+    function renderKPIs() {
+      const numeric = movies.filter(m => !isNaN(parseFloat(m.rating)));
+      const lovedPlus = numeric.filter(m => parseFloat(m.rating) >= 8);
+      const avgLoved = lovedPlus.length
+        ? (lovedPlus.reduce((acc, m) => acc + parseFloat(m.rating), 0) / lovedPlus.length).toFixed(2)
+        : '9.26';
+      const tenCount = movies.filter(m => m.rating === '10' || m.rating === '∞').length;
+      const ninePlusCount = movies.filter(m => m.rating === '∞' || parseFloat(m.rating) >= 9 || m.rating === 'Loved').length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Tracked Cinema Vault</div>
+          <div class="kpi-value">${movies.length}</div>
+          <div class="kpi-foot">Including Scene (9) &amp; Rekhachithram (8)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">10/10 &amp; Infinity Elite</div>
+          <div class="kpi-value">${tenCount}</div>
+          <div class="kpi-foot">10 Masterpieces + 1 Infinity (∞)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">9.0+ Inner Circle</div>
+          <div class="kpi-value">${ninePlusCount}</div>
+          <div class="kpi-foot">Top-tier thrillers &amp; heart-touchers</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Matched-Taste Average</div>
+          <div class="kpi-value">${avgLoved}</div>
+          <div class="kpi-foot">Across all non-guardrail rated films</div>
+        </div>
+      `;
+    }
+
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.color = '#9ca3af';
+      Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+      Object.values(charts).forEach(c => c && c.destroy());
+
+      // 1. Tier Bar Chart
+      const tierLabels = ['∞ Infinity', '10 / 10', '9.5 / 10', '9 / 10', '8.5 / 10', '8 / 10', 'Loved/Unrated', '1–2 Guardrail'];
+      const tierCounts = [
+        movies.filter(m => m.rating === '∞').length,
+        movies.filter(m => m.rating === '10').length,
+        movies.filter(m => m.rating === '9.5').length,
+        movies.filter(m => m.rating === '9').length,
+        movies.filter(m => m.rating === '8.5').length,
+        movies.filter(m => m.rating === '8').length,
+        movies.filter(m => m.rating === 'Loved' || m.rating === 'Watched').length,
+        movies.filter(m => m.rating === '1' || m.rating === '2').length
+      ];
+
+      charts.tier = new Chart(document.getElementById('tierChart'), {
+        type: 'bar',
+        data: {
+          labels: tierLabels,
+          datasets: [{
+            label: 'Movies',
+            data: tierCounts,
+            backgroundColor: [
+              '#ff6b8b',
+              '#e5c158',
+              '#d4af37',
+              '#a78bfa',
+              '#60a5fa',
+              '#34d399',
+              '#5eead4',
+              '#f87171'
+            ],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 2 }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+
+      // 2. Radar DNA Chart
+      charts.radar = new Chart(document.getElementById('dnaRadarChart'), {
+        type: 'radar',
+        data: {
+          labels: [
+            'Emotional Loyalty',
+            'Reality Twists',
+            'Conclusive Ending',
+            'Ensemble / Detective Fun',
+            'High-Concept Premise',
+            'Bleakness Tolerance'
+          ],
+          datasets: [{
+            label: "Priya's Taste Weight (%)",
+            data: [100, 98, 96, 88, 90, 8],
+            backgroundColor: 'rgba(229, 193, 88, 0.2)',
+            borderColor: '#e5c158',
+            pointBackgroundColor: '#ff6b8b',
+            pointBorderColor: '#fff',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { display: false },
+              grid: { color: 'rgba(255,255,255,0.09)' },
+              angleLines: { color: 'rgba(255,255,255,0.09)' },
+              pointLabels: { color: '#e5e7eb', font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      // 3. Scatter Two-Pillar Matrix
+      const scatterPoints = movies.map(m => ({
+        x: m.mind ?? 50,
+        y: m.heart ?? 50,
+        title: m.title,
+        rating: m.rating
+      }));
+
+      charts.scatter = new Chart(document.getElementById('pillarScatterChart'), {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Movies',
+            data: scatterPoints,
+            backgroundColor: ctx => {
+              const r = ctx.raw?.rating;
+              if (r === '∞') return '#ff6b8b';
+              if (r === '1' || r === '2') return '#f87171';
+              if (r === '10') return '#e5c158';
+              return '#5eead4';
+            },
+            pointRadius: ctx => (ctx.raw?.rating === '∞' ? 9 : 6),
+            pointHoverRadius: 9
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.raw.title} (${ctx.raw.rating}/10) — Twist: ${ctx.raw.x}%, Heart: ${ctx.raw.y}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Mind-Bending / Mystery Architecture →', color: '#9ca3af' },
+              min: 0,
+              max: 105,
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            },
+            y: {
+              title: { display: true, text: 'Emotional Heart & Warmth →', color: '#9ca3af' },
+              min: 0,
+              max: 105,
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            }
+          }
+        }
+      });
+
+      // 4. Era Doughnut Chart
+      const favs = movies.filter(m => m.rating === '∞' || parseFloat(m.rating) >= 8 || m.rating === 'Loved');
+      const eras = { '1980s–1990s': 0, '2000s': 0, '2010s': 0, '2020–2026': 0 };
+      favs.forEach(m => {
+        const y = parseInt(m.year, 10);
+        if (isNaN(y) || y >= 2020) eras['2020–2026']++;
+        else if (y >= 2010) eras['2010s']++;
+        else if (y >= 2000) eras['2000s']++;
+        else eras['1980s–1990s']++;
+      });
+
+      charts.era = new Chart(document.getElementById('eraChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(eras),
+          datasets: [{
+            data: Object.values(eras),
+            backgroundColor: ['#a78bfa', '#60a5fa', '#e5c158', '#ff6b8b'],
+            borderColor: '#11131c',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'right', labels: { color: '#e5e7eb', padding: 14 } }
+          }
+        }
+      });
+    }
+
+    function renderMovies() {
+      const grid = document.getElementById('movies-grid');
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const sort = document.getElementById('sort-select').value;
+
+      let filtered = movies.filter(m => {
+        if (currentFilter === 'infinity' && m.rating !== '∞') return false;
+        if (currentFilter === '10' && m.rating !== '10') return false;
+        if (currentFilter === '9plus' && !['9', '9.5'].includes(m.rating)) return false;
+        if (currentFilter === '8plus' && !['8', '8.5'].includes(m.rating)) return false;
+        if (currentFilter === 'unrated' && !['Loved', 'Watched'].includes(m.rating)) return false;
+        if (currentFilter === 'dislike' && !['1', '2'].includes(m.rating)) return false;
+
+        if (q) {
+          const hay = `${m.title} ${m.year} ${m.director} ${m.pillar} ${m.note}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === 'rating-desc') return (b.numScore || 0) - (a.numScore || 0);
+        if (sort === 'year-desc') return (parseInt(b.year) || 2025) - (parseInt(a.year) || 2025);
+        if (sort === 'year-asc') return (parseInt(a.year) || 2025) - (parseInt(b.year) || 2025);
+        return a.title.localeCompare(b.title);
+      });
+
+      grid.innerHTML = filtered.map(m => {
+        const isInf = m.rating === '∞';
+        const isLow = m.rating === '1' || m.rating === '2';
+        const isUnrated = m.rating === 'Loved' || m.rating === 'Watched';
+        const pillClass = isInf ? 'inf' : isLow ? 'low' : isUnrated ? 'unrated' : '';
+        const pillText = isInf ? '∞ / 10' : isUnrated ? m.rating : `${m.rating} / 10`;
+        const cardClass = isInf ? 'tier-infinity' : isLow ? 'tier-dislike' : '';
+
+        return `
+          <article class="movie-card ${cardClass}">
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="movie-title">${escapeHtml(m.title)}</div>
+                  <div class="movie-meta">${escapeHtml(m.year)} • ${escapeHtml(m.director || 'Curated Archive')}</div>
+                </div>
+                <div class="rating-pill ${pillClass}">${pillText}</div>
+              </div>
+
+              <div class="movie-tags" style="margin: 12px 0;">
+                <span class="tag">${escapeHtml(m.pillar)}</span>
+                ${m.isNew ? '<span class="tag new-badge">NEWLY LOGGED</span>' : ''}
+              </div>
+
+              <div class="movie-note">${escapeHtml(m.note || 'Recorded in Priya’s personal viewing archive.')}</div>
+            </div>
+
+            <div class="card-actions">
+              <span>Argha: <strong>${escapeHtml(m.argha || '—')}</strong></span>
+              <button class="edit-link" onclick="editMovie(${m.id})">Edit / Note</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderWatchlist() {
+      document.getElementById('watchlist-grid').innerHTML = WATCHLIST_ITEMS.map(w => `
+        <div class="watch-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <span class="pred-badge">Predicted: ${w.pred}</span>
+              <span style="font-size:0.78rem; color:var(--gold); font-weight:600;">${w.platform}</span>
+            </div>
+            <h3 style="font-family:'Playfair Display', serif; font-size:1.3rem; margin-bottom:4px;">${w.title} (${w.year})</h3>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">${w.director} • Audio: ${w.audio}</div>
+            <p style="font-size:0.87rem; color:#d1d5db; margin-bottom:12px;">${w.why}</p>
+          </div>
+          <div style="font-size:0.78rem; color:var(--cyan); border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
+            Ending Guarantee: <strong>${w.ending}</strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Compatibility Oracle Logic
+    function applyPreset(twist, heart, ending, charm, bleak, label) {
+      document.getElementById('sl-twist').value = twist;
+      document.getElementById('sl-heart').value = heart;
+      document.getElementById('sl-ending').value = ending;
+      document.getElementById('sl-charm').value = charm;
+      document.getElementById('sl-bleak').value = bleak;
+      document.getElementById('oracle-target').textContent = label;
+      updateOracle(false);
+    }
+
+    function updateOracle(resetLabel = true) {
+      if (resetLabel) {
+        document.getElementById('oracle-target').textContent = 'Custom Movie Simulation';
+      }
+      const twist = +document.getElementById('sl-twist').value;
+      const heart = +document.getElementById('sl-heart').value;
+      const ending = +document.getElementById('sl-ending').value;
+      const charm = +document.getElementById('sl-charm').value;
+      const bleak = +document.getElementById('sl-bleak').value;
+
+      document.getElementById('val-twist').textContent = twist + '%';
+      document.getElementById('val-heart').textContent = heart + '%';
+      document.getElementById('val-ending').textContent = ending + '%';
+      document.getElementById('val-charm').textContent = charm + '%';
+      document.getElementById('val-bleak').textContent = bleak + '%';
+
+      const primaryPillar = Math.max(twist, heart, charm * 0.94);
+      const synergy = (twist >= 80 && heart >= 75) ? 0.55 : 0;
+      const endingPenalty = ending < 45 ? (45 - ending) * 0.11 : 0;
+      const bleakPenalty = bleak > 45 ? (bleak - 45) * 0.13 : 0;
+
+      let score = 5.4 + (primaryPillar / 100) * 3.8 + (ending / 100) * 0.7 + synergy - endingPenalty - bleakPenalty;
+      score = Math.max(1.0, Math.min(10.0, score));
+      const formatted = score.toFixed(1);
+
+      const scoreEl = document.getElementById('oracle-score');
+      const verdictEl = document.getElementById('oracle-verdict');
+      const notesEl = document.getElementById('oracle-notes');
+
+      scoreEl.textContent = `${formatted} / 10`;
+
+      if (bleak >= 75) {
+        scoreEl.style.color = '#f87171';
+        verdictEl.textContent = 'Danger Zone: Prisoners (1/10) Trigger';
+        notesEl.innerHTML = 'High bleakness or cruelty strongly clashes with Priya’s taste—even if Argha might enjoy the craft.';
+      } else if (ending <= 35) {
+        scoreEl.style.color = '#f87171';
+        verdictEl.textContent = 'Warning: Memories of Murder (2/10) Ending Risk';
+        notesEl.innerHTML = 'An unresolved or ambiguous finale will likely frustrate Priya after investing two hours in the mystery.';
+      } else if (score >= 9.3) {
+        scoreEl.style.color = '#ff6b8b';
+        verdictEl.textContent = 'Potential 9.5–10/10 Masterpiece';
+        notesEl.innerHTML = 'Hits Priya’s signature sweet spot: strong emotional or mind-bending architecture paired with a clean, rewarding payoff.';
+      } else if (score >= 8.5) {
+        scoreEl.style.color = '#e5c158';
+        verdictEl.textContent = 'Strong 8.5–9/10 Date-Night Winner';
+        notesEl.innerHTML = 'Well aligned with her top tier (<em>The Invisible Guest</em>, <em>Scene</em>, <em>The Wild Robot</em>) with zero major dealbreakers.';
+      } else {
+        scoreEl.style.color = '#5eead4';
+        verdictEl.textContent = 'Pleasant 7.5–8/10 Watch';
+        notesEl.innerHTML = 'Safe and enjoyable like <em>Rekhachithram</em> or <em>Fractured</em>, though missing the extra layer needed for a 9.5+.';
+      }
+    }
+
+    // Modal & CRUD
+    function openModal() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('modal-title').textContent = 'Log a Movie for Priya';
+      document.getElementById('movie-form').reset();
+      document.getElementById('movie-modal').classList.add('open');
+    }
+
+    function editMovie(id) {
+      const m = movies.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('edit-id').value = m.id;
+      document.getElementById('modal-title').textContent = `Edit: ${m.title}`;
+      document.getElementById('f-title').value = m.title;
+      document.getElementById('f-year').value = m.year;
+      document.getElementById('f-rating').value = m.rating;
+      document.getElementById('f-pillar').value = m.pillar;
+      document.getElementById('f-director').value = m.director || '';
+      document.getElementById('f-note').value = m.note || '';
+      document.getElementById('f-argha').value = m.argha || '';
+      document.getElementById('movie-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('movie-modal').classList.remove('open');
+    }
+
+    function saveMovie(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('edit-id').value;
+      const rating = document.getElementById('f-rating').value;
+      const pillar = document.getElementById('f-pillar').value;
+
+      const mindMap = {
+        'Mind-Bending Thriller': 92,
+        'Both (Twist + Heart)': 92,
+        'Playful Mystery / Ensemble': 68,
+        'Emotional & Heart-Touching': 35,
+        'Guardrail / Disliked': 40
+      };
+      const heartMap = {
+        'Emotional & Heart-Touching': 94,
+        'Both (Twist + Heart)': 88,
+        'Playful Mystery / Ensemble': 76,
+        'Mind-Bending Thriller': 55,
+        'Guardrail / Disliked': 25
+      };
+
+      const entry = {
+        id: idVal ? Number(idVal) : Date.now(),
+        title: document.getElementById('f-title').value.trim(),
+        year: document.getElementById('f-year').value.trim() || '—',
+        rating,
+        numScore: scoreFromRating(rating),
+        pillar,
+        director: document.getElementById('f-director').value.trim() || 'Curated Entry',
+        note: document.getElementById('f-note').value.trim(),
+        argha: document.getElementById('f-argha').value.trim() || '—',
+        mind: mindMap[pillar] ?? 60,
+        heart: heartMap[pillar] ?? 65,
+        isNew: !idVal
+      };
+
+      if (idVal) {
+        const idx = movies.findIndex(x => x.id === Number(idVal));
+        if (idx !== -1) movies[idx] = { ...movies[idx], ...entry };
+      } else {
+        movies.unshift(entry);
+      }
+
+      persistMovies();
+      renderKPIs();
+      renderMovies();
+      initCharts();
+      closeModal();
+    }
+
+    function openLetterModal() {
+      document.getElementById('letter-heading').textContent = 'A Note for Priya ♥';
+      document.getElementById('letter-body').innerHTML = `
+        <p style="margin-bottom:12px;">Every movie night with you has its own signature—from the thrill of watching a twist click together in <em>The Sixth Sense</em> and <em>The Invisible Guest</em>, to the quiet tears of <em>When Life Gives You Tangerines</em> and <em>Hachi</em>.</p>
+        <p style="margin-bottom:12px;">I built this space just for your taste—no generic ratings, no bleak endings you hate, and every single score you’ve ever given preserved in one place.</p>
+        <p style="color:var(--gold); font-family:'Playfair Display', serif; font-style:italic; font-size:1.1rem;">Here’s to our next 10/10 together. — Argha</p>
+      `;
+      document.getElementById('letter-modal').classList.add('open');
+    }
+
+    function pickTonightMovie() {
+      const pick = WATCHLIST_ITEMS[Math.floor(Math.random() * WATCHLIST_ITEMS.length)];
+      document.getElementById('letter-heading').textContent = '🎬 Tonight’s Screening Pick';
+      document.getElementById('letter-body').innerHTML = `
+        <div style="background:rgba(229,193,88,0.1); border:1px solid rgba(229,193,88,0.3); padding:16px; border-radius:14px; margin-bottom:12px;">
+          <div style="font-size:0.78rem; color:var(--gold); font-weight:700; text-transform:uppercase;">${pick.platform} • ${pick.audio}</div>
+          <div style="font-family:'Playfair Display', serif; font-size:1.45rem; font-weight:700; margin:4px 0;">${pick.title} (${pick.year})</div>
+          <div style="font-size:0.85rem; color:var(--cyan);">Predicted Priya Rating: <strong>${pick.pred}</strong></div>
+        </div>
+        <p>${pick.why}</p>
+      `;
+      document.getElementById('letter-modal').classList.add('open');
+    }
+
+    function closeLetterModal() {
+      document.getElementById('letter-modal').classList.remove('open');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(movies, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'priya_cinema_vault.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById('import-file').click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            movies = parsed;
+            persistMovies();
+            renderKPIs();
+            renderMovies();
+            initCharts();
+          }
+        } catch (err) {
+          alert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefaults() {
+      movies = [...DEFAULT_MOVIES];
+      persistMovies();
+      renderKPIs();
+      renderMovies();
+      initCharts();
+    }
+
+    function scrollToSection(id) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Filter tabs binding
+    document.getElementById('filter-tabs').addEventListener('click', e => {
+      if (!e.target.classList.contains('filter-tab')) return;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      e.target.classList.add('active');
+      currentFilter = e.target.dataset.filter;
+      renderMovies();
+    });
+
+    // Ambient golden film-dust particles
+    function initParticles() {
+      const canvas = document.getElementById('dust-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      const dots = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.8 + 0.5,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -Math.random() * 0.3 - 0.08
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(229, 193, 88, 0.45)';
+        dots.forEach(d => {
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.y < 0) d.y = h;
+          if (d.x < 0) d.x = w;
+          if (d.x > w) d.x = 0;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    // Boot
+    loadMovies();
+    renderKPIs();
+    renderMovies();
+    renderWatchlist();
+    updateOracle(false);
+    initCharts();
+    initParticles();
+  </script>
+</body>
+</html>
